@@ -62,6 +62,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.log_analytics_workspace_table_custom_logs : (
+        can(regex("^(/[^/]+/[^/]+)+$", v.workspace_id))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.log_analytics_workspace_table_custom_logs : (
         v.description == null || (length(v.description) > 0)
       )
     ])
@@ -81,7 +89,7 @@ EOT
         v.plan == null || (contains(["Analytics", "Basic"], v.plan))
       )
     ])
-    error_message = "must be one of: Analytics, Basic"
+    error_message = "must be one of: \"Analytics\", \"Basic\""
   }
   validation {
     condition = alltrue([
@@ -99,6 +107,5 @@ EOT
     ])
     error_message = "any of: must be between 4 and 730; must be one of: 1095, 1460, 1826, 2191, 2556, 2922, 3288, 3653, 4018, 4383"
   }
-  # Note: 2 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
